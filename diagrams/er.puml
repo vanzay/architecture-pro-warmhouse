@@ -1,0 +1,74 @@
+@startuml
+
+title SmartHome ER Diagram
+
+top to bottom direction
+
+entity "User" as user {
+  *id : integer <<generated>>
+  --
+  *email : varchar
+  *first_name : varchar
+  *last_name : varchar
+  *created_at : timestampt
+  *updated_at : timestampt
+}
+
+entity "House" as house {
+  *id : integer <<generated>>
+  --
+  *address : varchar
+  *created_at : timestampt
+  *updated_at : timestampt
+  *user_id : integer <<FK>>
+}
+
+entity "Module" as module {
+  *id : integer <<generated>>
+  --
+  *name : varchar
+  +description : text
+  *created_at : timestampt
+  *updated_at : timestampt
+}
+
+entity "Device" as device {
+  *id : integer <<generated>>
+  --
+  *serial_number : varchar
+  *name : varchar
+  *type : enum
+  *location : varchar
+  *status: enum
+  *created_at : timestampt
+  *updated_at : timestampt
+  *module_id : integer <<FK>>
+  *house_id : integer <<FK>>
+}
+
+entity "TelemetryData" as telemetry {
+  *id : integer <<generated>>
+  --
+  *value : double
+  *status : enum
+  *created_at : timestampt
+  *device_id : integer <<FK>>
+}
+
+entity "Scenario" as scenario {
+  *id : integer <<generated>>
+  --
+  *trigger : json
+  *action_type : enum
+  *created_at : timestampt
+  *updated_at : timestampt
+  *device_id : integer <<FK>>
+}
+
+user ||..|{ house
+house ||..|{ device
+module ||..|{ device
+device ||..|{ telemetry
+device ||..|{ scenario
+
+@enduml
