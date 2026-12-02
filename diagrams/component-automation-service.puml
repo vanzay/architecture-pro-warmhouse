@@ -1,0 +1,37 @@
+@startuml
+title Automation Service Component Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Container_Boundary(AutomationService, "Automation Service") {
+  Container(Service, "Service", "Go")
+  Container(Database, "Automation DB", "PostgreSQL", "Хранит правила/настройки автоматизации")
+}
+
+Container(Service, "Service", "Go") {
+  Component(Controller, "Controller", "Обрабатывает запросы конфигурирования сценариев работы")
+  Component(CommandHandler, "Command Handler", "Business logic")
+  Component(Repository, "Repository", "Data access logic")
+  Component(Scheduler, "Scheduler", "Планировщик")
+  Component(ScenarioHandler, "Scenario Handler", "Обрабатывает пользовательский сценарий работы")
+}
+
+System_Ext(TelemetryService, "Telemetry Service", "Сервис телеметрии")
+System_Ext(HeatingService, "Heating Service", "Сервис управления отоплением")
+System_Ext(LightningService, "Lightning Service", "Сервис управления освещением")
+System_Ext(GateService, "Gate Service", "Сервис управления воротами")
+System_Ext(CCTVService, "CCTV Service", "Сервис видеонаблюдения")
+
+Rel(Controller, CommandHandler, "Вызывает бизнес логику")
+Rel(CommandHandler, Repository, "Читает/пишет данные")
+Rel(Repository, Database, "Читает/пишет данные (SQL)")
+Rel(Scheduler, ScenarioHandler, "Запускает обработку сценария")
+Rel(ScenarioHandler, Repository, "Читает правила автоматизации")
+Rel(ScenarioHandler, TelemetryService, "Получает телеметрию")
+Rel(ScenarioHandler, HeatingService, "Включает/отключает отопление")
+Rel(ScenarioHandler, LightningService, "Включает/отключает освещение")
+Rel(ScenarioHandler, GateService, "Открывает/закрывает ворота")
+Rel(ScenarioHandler, CCTVService, "Включает/отключает камеру")
+@enduml

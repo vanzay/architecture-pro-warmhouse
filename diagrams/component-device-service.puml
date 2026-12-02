@@ -1,0 +1,34 @@
+@startuml
+title Device Service Component Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Container_Boundary(DeviceService, "Device Service") {
+  Container(Service, "Service", "Go")
+  Container(Database, "Device DB", "PostgreSQL", "Хранит данные об устройствах")
+}
+
+Container(Service, "Service", "Go") {
+  Component(Controller, "Controller", "Обрабатывает запросы управления устройством")
+  Component(CommandHandler, "Command Handler", "Business logic")
+  Component(Repository, "Repository", "Data access logic")
+  Component(EventSender, "Event Sender", "Отправляет результаты выполнения асинхронных команд")
+  Component(EventListener, "Event Listener", "Слушает команды управления устройством")
+  Component(DeviceStateManager, "Device State Manager", "External system integration")
+}
+
+System_Ext(Device, "Device", "Устройство в умном доме (отопление, освещение, ворота, камера и т.д.)")
+System_Ext(MessageBroker, "Message Broker", "Асинхронное взаимодействие между сервисами")
+
+Rel(Controller, CommandHandler, "Вызывает бизнес логику")
+Rel(CommandHandler, Repository, "Читает/пишет данные")
+Rel(CommandHandler, DeviceStateManager, "Получает/изменяет состояние устройства")
+Rel(Repository, Database, "Читает/пишет данные (SQL)")
+Rel(EventSender, MessageBroker, "Отправляет события")
+Rel(EventListener, MessageBroker, "Слушает события")
+Rel(EventListener, CommandHandler, "Вызывает бизнес логику")
+Rel(CommandHandler, EventSender, "Отправляет события")
+Rel(DeviceStateManager, Device, "Получает/изменяет состояние устройства")
+@enduml
