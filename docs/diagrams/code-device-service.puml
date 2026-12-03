@@ -15,17 +15,20 @@ class DeviceController {
 }
 
 class AddDeviceRequest {
+  *String serialNumber
   *String name
   *DeviceType type
-  *String location
+  +String location
   +String unit
+  +DeviceStatus status
+  *int moduleId
+  *int houseId
 }
 
 class UpdateDeviceRequest {
   +String name
   +DeviceType type
   +String location
-  +double value
   +String unit
   +DeviceStatus status
 }
@@ -90,15 +93,18 @@ interface Event {
 }
 
 class ChangeDeviceStatusCommand {
+  +int operationId
   +int deviceId
   +DeviceStatus status
 }
 
 class GetDeviceStatusCommand {
+  +int operationId
   +int deviceId
 }
 
 class DeviceStatusEvent {
+  +int operationId
   +int deviceId
   +DeviceStatus status
   +double value

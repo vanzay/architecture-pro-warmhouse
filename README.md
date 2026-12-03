@@ -49,43 +49,47 @@
 
 ### 5. Визуализация контекста системы — диаграмма С4
 
-![Диаграма контекста системы](diagrams/context.png)
+![Диаграма контекста системы](docs/diagrams/context.png)
 
 # Задание 2. Проектирование микросервисной архитектуры
 
 **Диаграмма контейнеров (Containers)**
 
-![Диаграма контейнеров](diagrams/container.png)
+![Диаграма контейнеров](docs/diagrams/container.png)
 
 **Диаграмма компонентов (Components)**
 
-![Диаграма сервиса управления устройствами](diagrams/component-device-service.png)
+![Диаграма сервиса управления устройствами](docs/diagrams/component-device-service.png)
 
-![Диаграма сервиса автоматизации](diagrams/component-automation-service.png)
+![Диаграма сервиса автоматизации](docs/diagrams/component-automation-service.png)
 
-![Диаграма сервиса телеметрии](diagrams/component-telemetry-service.png)
+![Диаграма сервиса телеметрии](docs/diagrams/component-telemetry-service.png)
 
-![Диаграма сервиса управления отоплением](diagrams/component-heating-service.png)
+![Диаграма сервиса управления отоплением](docs/diagrams/component-heating-service.png)
 
 Сервисы управления освещением, воротами и камерами наблюдения аналогичны сервису управления отоплением. 
 
 **Диаграмма кода (Code)**
 
-![Диаграма сервиса управления устройствами](diagrams/code-device-service.png)
+![Диаграма сервиса управления устройствами](docs/diagrams/code-device-service.png)
 
 # Задание 3. Разработка ER-диаграммы
 
-![ER-диаграма](diagrams/er.png)
+![ER-диаграма](docs/diagrams/er.png)
 
 # Задание 4. Создание и документирование API
 
 ### 1. Тип API
 
-Укажите, какой тип API вы будете использовать для взаимодействия микросервисов. Объясните своё решение.
+Для взаимодействия микросервисов будут использоваться: 
+- REST API когда нужен немедленный ответ на запрос.
+- AsyncAPI при отправке команд реальным устройствам, т.к. немедленного ответа в данном случае не требуется.
 
 ### 2. Документация API
 
-Здесь приложите ссылки на документацию API для микросервисов, которые вы спроектировали в первой части проектной работы. Для документирования используйте Swagger/OpenAPI или AsyncAPI.
+[REST API](docs/api/openapi.yaml)
+
+[Heating Service AsyncAPI](docs/api/heating-service-asyncapi.yaml)
 
 # Задание 5. Работа с docker и docker-compose
 
