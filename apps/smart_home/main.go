@@ -29,8 +29,9 @@ func main() {
 	log.Println("Connected to database successfully")
 
 	// set up kafka connection
+	mbURL := getEnv("MESSAGE_BROKER_URL", "localhost:9092")
 	messageBroker, err := kgo.NewClient(
-		kgo.SeedBrokers("smarthome-kafka:9092"),
+		kgo.SeedBrokers(mbURL),
 		kgo.AllowAutoTopicCreation(),
 		kgo.WithLogger(kgo.BasicLogger(os.Stderr, kgo.LogLevelInfo, nil)),
 	)

@@ -16,7 +16,9 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - ./smart_home/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./telemetry-service/init.sql:/docker-entrypoint-initdb.d/01_init.sql
+      - ./device-service/init.sql:/docker-entrypoint-initdb.d/02_init.sql
+      - ./smart_home/init.sql:/docker-entrypoint-initdb.d/03_init.sql
       - postgres_data:/var/lib/postgresql/data
     networks:
       - smarthome-network
@@ -77,6 +79,22 @@ services:
     networks:
       - smarthome-network
 
+  device-service:
+    build:
+      context: ./device-service
+      dockerfile: Dockerfile
+    container_name: device-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    ports:
+      - "8083:8083"
+    restart: unless-stopped
+    networks:
+      - smarthome-network
+
   app:
     build:
       context: ./smart_home
@@ -91,6 +109,7 @@ services:
         condition: service_started
     environment:
       - DATABASE_URL=postgres://postgres:postgres@postgres:5432/smarthome
+      - MESSAGE_BROKER_URL=smarthome-kafka:9092
       - TEMPERATURE_API_URL=http://temperature-api:8081
     ports:
       - "8080:8080"
