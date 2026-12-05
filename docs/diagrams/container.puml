@@ -1,0 +1,72 @@
+@startuml
+title SmartHome Container Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Person(user, "User", "Пользователь умного дома")
+System(SmartHomeSystem, "SmartHome System")
+
+Container_Boundary(SmartHomeSystem, "SmartHome System") {
+  Container(web, "Web-интерфейс", "React", "Интерфейс для взаимодействия пользователя с системой")
+  Container(API, "API", "Go", "Обрабатывает запросы от фронтенда")
+
+  Container(DeviceService, "Device Service", "Go", "Сервис управления устройствами")
+  Container(HeatingService, "Heating Service", "Go", "Сервис управления отоплением")
+  Container(LightingService, "Lighting Service", "Go", "Сервис управления освещением")
+  Container(GateService, "Gate Service", "Go", "Сервис управления воротами")
+  Container(CCTVService, "CCTV Service", "Go", "Сервис видеонаблюдения")
+  Container(TelemetryService, "Telemetry Service", "Go", "Сервис телеметрии")
+  Container(AutomationService, "Automation Service", "Go", "Сервис автоматизации (пользовательские сценарии работы)")
+
+  Container(DeviceDB, "Device DB", "PostgreSQL", "Хранит данные об устройствах")
+  Container(HeatingDB, "Heating DB", "PostgreSQL", "Хранит историю включения/отключения отопления")
+  Container(LightingDB, "Lighting DB", "PostgreSQL", "Хранит историю включения/отключения освещения")
+  Container(GateDB, "Gate DB", "PostgreSQL", "Хранит историю открытия/закрытия ворот")
+  Container(CCTVDB, "CCTV DB", "PostgreSQL", "Хранит метаданные записи наблюдения")
+  Container(TelemetryDB, "Telemetry DB", "PostgreSQL", "Хранит телеметрию")
+  Container(AutomationDB, "Automation DB", "PostgreSQL", "Хранит правила/настройки автоматизации")
+
+  Container(MessageBroker, "Message Broker", "Kafka", "Асинхронное взаимодействие между сервисами")
+}
+
+System_Ext(Device, "Device", "Устройство в умном доме (отопление, освещение, ворота, камера и т.д.)")
+
+Rel(user, web, "Управляет умным домом")
+Rel(web, API, "Запросы (REST)")
+
+Rel(API, DeviceService, "Добавление/удаление устройств, получение информации об устройствах (REST)")
+Rel(API, HeatingService, "Включение/отключение отопления (REST)")
+Rel(API, LightingService, "Включение/отключение освещения (REST)")
+Rel(API, GateService, "Открытие/закрытие ворот (REST)")
+Rel(API, CCTVService, "Включение/отключение камеры (REST)")
+Rel(API, TelemetryService, "Получение телеметрии (REST)")
+Rel(API, AutomationService, "Добавление/редактирование/удаление сценариев работы (REST)")
+
+Rel(AutomationService, TelemetryService, "Получение телеметрии (REST)")
+Rel(AutomationService, HeatingService, "Включение/отключение отопления (REST)")
+Rel(AutomationService, LightingService, "Включение/отключение освещения (REST)")
+Rel(AutomationService, GateService, "Открытие/закрытие ворот (REST)")
+Rel(AutomationService, CCTVService, "Включение/отключение камеры (REST)")
+
+Rel(TelemetryService, DeviceService, "Получение состояния устройства (REST)")
+
+Rel(DeviceService, DeviceDB, "Читает/пишет данные")
+Rel(HeatingService, HeatingDB, "Читает/пишет данные")
+Rel(LightingService, LightingDB, "Читает/пишет данные")
+Rel(GateService, GateDB, "Читает/пишет данные")
+Rel(CCTVService, CCTVDB, "Читает/пишет данные")
+Rel(TelemetryService, TelemetryDB, "Читает/пишет данные")
+Rel(AutomationService, AutomationDB, "Читает/пишет данные")
+
+Rel(HeatingService, MessageBroker, "Отправка команды включения/отключения отопления, получение статуса выполнения команды (События)")
+Rel(LightingService, MessageBroker, "Отправка команды включения/отключения освещения, получение статуса выполнения команды (События)")
+Rel(GateService, MessageBroker, "Отправка команды открытия/закрытия ворот, получение статуса выполнения команды (События)")
+Rel(CCTVService, MessageBroker, "Отправка команды включения/отключения камеры, получение статуса выполнения команды (События)")
+Rel(TelemetryService, MessageBroker, "Отправка команды получения состояния устройства, получение состояния устройства (События)")
+Rel(DeviceService, MessageBroker, "Получение команд от других сервисов, отправка результатов выполнения команд (События)")
+
+Rel(DeviceService, Device, "Получение/изменение состояния (по протоколу, поддерживаемому датчиками)")
+
+@enduml

@@ -2,28 +2,37 @@ package handlers
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
-	"strconv"
-
 	"smarthome/db"
 	"smarthome/models"
 	"smarthome/services"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"github.com/twmb/franz-go/pkg/kgo"
 )
 
 // SensorHandler handles sensor-related requests
 type SensorHandler struct {
 	DB                 *db.DB
+	MessageBroker      *kgo.Client
 	TemperatureService *services.TemperatureService
 }
 
+type Telemetry struct {
+	DeviceId int     `json:"deviceId" binding:"required"`
+	Value    float64 `json:"value" binding:"required"`
+	Status   string  `json:"status" binding:"required"`
+}
+
 // NewSensorHandler creates a new SensorHandler
-func NewSensorHandler(db *db.DB, temperatureService *services.TemperatureService) *SensorHandler {
+func NewSensorHandler(db *db.DB, messageBroker *kgo.Client, temperatureService *services.TemperatureService) *SensorHandler {
 	return &SensorHandler{
 		DB:                 db,
+		MessageBroker:      messageBroker,
 		TemperatureService: temperatureService,
 	}
 }
@@ -209,5 +218,29 @@ func (h *SensorHandler) UpdateSensorValue(c *gin.Context) {
 		return
 	}
 
+	h.sendTelemetry(id, request.Status, request.Value)
+
 	c.JSON(http.StatusOK, gin.H{"message": "Sensor value updated successfully"})
+}
+
+func (h *SensorHandler) sendTelemetry(id int, status string, value float64) {
+	telemetry := Telemetry{
+		DeviceId: id,
+		Value:    value,
+		Status:   status,
+	}
+	payload, err := json.Marshal(telemetry)
+	if err != nil {
+		log.Fatalf("failed to marshal request: %v", err)
+		return
+	}
+
+	record := &kgo.Record{Topic: "telemetry.device.status", Value: payload}
+	h.MessageBroker.Produce(context.Background(), record, func(record *kgo.Record, err error) {
+		if err != nil {
+			fmt.Printf("message hasn't been sent because of error: %v\n", err)
+		} else {
+			fmt.Printf("message has been successfully sent to topic %s partition %d at %v\n", record.Topic, record.Partition, record.Timestamp)
+		}
+	})
 }

@@ -1,0 +1,256 @@
+openapi: 3.2.0
+
+info:
+  title: Smart Home
+  description: API для управления умным домом
+  version: 1.0.0
+
+tags:
+  - name: device
+    summary: Операции управления устройствами
+    description: Управление жизненным циклом устройств
+
+paths:
+  /api/v1/device:
+    post:
+      tags:
+        - device
+      summary: Добавляет устройство.
+      description: Добавляет устройство в систему с привязкой к дому, в котором оно установлено.
+      operationId: addDevice
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddDeviceRequest'
+        required: true
+      responses:
+        '200':
+          description: Устройство добавлено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          description: Неверное тело запроса
+        default:
+          description: Непредвиденная ошибка
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/device/{id}:
+    get:
+      tags:
+        - device
+      summary: Получает устройство по ID.
+      description: Возвращает информацию об устройстве.
+      operationId: getDeviceById
+      parameters:
+        - name: id
+          in: path
+          description: ID устройства
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Устройство найдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          description: Указан неверный ID
+        '404':
+          description: Устройство не найдено
+        default:
+          description: Непредвиденная ошибка
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      tags:
+        - device
+      summary: Обновляет информацию об устройстве.
+      description: Обновляет информацию об устройстве в системе.
+      operationId: updateDevice
+      parameters:
+        - name: id
+          in: path
+          description: ID устройства
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDeviceRequest'
+        required: true
+      responses:
+        '200':
+          description: Устройство обновлено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          description: Неверное тело запроса
+        default:
+          description: Непредвиденная ошибка
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      tags:
+        - device
+      summary: Удаляет устройство по ID.
+      description: Удаляет устройство из системы.
+      operationId: deleteDevice
+      parameters:
+        - name: id
+          in: path
+          description: ID устройства
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Устройство удалено
+        '400':
+          description: Указан неверный ID
+        '404':
+          description: Устройство не найдено
+        default:
+          description: Непредвиденная ошибка
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    Device:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: ID устройства
+          examples: [1]
+        serialNumber:
+          type: string
+          description: Серийный номер устройства
+          examples: ["HD18925193756198356"]
+        name:
+          type: string
+          description: Название устройства
+          examples: ["Отопление в гостиной"]
+        type:
+          type: string
+          description: Тип устройства
+          enum:
+            - HEATING
+            - LIGHTNING
+            - GATE
+            - CCTV
+          examples: ["HEATING"]
+        location:
+          type: string
+          description: Место размещения устройства в доме (гостиная, спальня и т.д.)
+          examples: ["Гостиная"]
+        status:
+          type: string
+          description: Статус устройства
+          enum:
+            - ON
+            - OFF
+            - ERROR
+            - CCTV
+          examples: ["ON"]
+        createdAt:
+          type: string
+          description: Время добавления устройства в систему
+          examples: ["2026-12-03 10:00:00"]
+        updatedAt:
+          type: string
+          description: Время последнего изменения устройства
+          examples: ["2026-12-03 11:00:00"]
+        moduleId:
+          type: integer
+          description: Модуль умного дома (отопление, освещение и т.д.)
+          examples: [1]
+        houseId:
+          type: integer
+          description: Дом, в котором установлено устройство
+          examples: [5435]
+    AddDeviceRequest:
+      type: object
+      required:
+        - serialNumber
+        - name
+        - type
+        - moduleId
+        - houseId
+      properties:
+        serialNumber:
+          type: string
+          description: Серийный номер устройства
+          examples: ["HD18925193756198356"]
+        name:
+          type: string
+          description: Название устройства
+          examples: ["Отопление в гостиной"]
+        type:
+          type: string
+          description: Тип устройства
+          enum:
+            - HEATING
+            - LIGHTNING
+            - GATE
+            - CCTV
+          examples: ["HEATING"]
+        location:
+          type: string
+          description: Место размещения устройства в доме (гостиная, спальня и т.д.)
+          examples: ["Гостиная"]
+        moduleId:
+          type: integer
+          description: Модуль умного дома (отопление, освещение и т.д.)
+          examples: [1]
+        houseId:
+          type: integer
+          description: Дом, в котором установлено устройство
+          examples: [5435]
+    UpdateDeviceRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Название устройства
+          examples: ["Отопление в гостиной"]
+        type:
+          type: string
+          description: Тип устройства
+          enum:
+            - HEATING
+            - LIGHTNING
+            - GATE
+            - CCTV
+          examples: ["HEATING"]
+        location:
+          type: string
+          description: Место размещения устройства в доме (гостиная, спальня и т.д.)
+          examples: ["Гостиная"]
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required:
+        - code
+        - message

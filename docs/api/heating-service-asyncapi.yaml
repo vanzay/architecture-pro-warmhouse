@@ -1,0 +1,83 @@
+asyncapi: 3.0.0
+
+info:
+  title: Heating service
+  description: API для управления устройствами отопления
+  version: 1.0.0
+
+channels:
+  heating.device.commands:
+    address: heating.device.commands
+    description: Топик, в который публикуются команды для устройств отопления
+    messages:
+      changeStatus:
+        title: Команда изменения статуса устройства отопления
+        name: changeStatus
+        contentType: application/json
+        payload:
+          $ref: '#/components/schemas/ChangeDeviceStatusCommand'
+  heating.device.status:
+    address: heating.device.status
+    description: Топик, в котором публикуются события состояния устройств отопления
+    messages:
+      statusChanged:
+        title: Результат изменения статуса устройства отопления
+        name: statusChanged
+        contentType: application/json
+        payload:
+          $ref: '#/components/schemas/DeviceStatusEvent'
+
+operations:
+  change.device.status:
+    action: send
+    summary: Изменяет статус устройства отопления (включение/отключение)
+    channel:
+      $ref: '#/channels/heating.device.commands'
+    messages:
+      - $ref: '#/channels/heating.device.commands/messages/changeStatus'
+  device.status.changed:
+    action: receive
+    summary: Уведомляет об изменении статуса устройства отопления (включение/отключение)
+    channel:
+      $ref: '#/channels/heating.device.status'
+    messages:
+      - $ref: '#/channels/heating.device.status/messages/statusChanged'
+
+components:
+  schemas:
+    ChangeDeviceStatusCommand:
+      type: object
+      properties:
+        operationId:
+          type: integer
+          description: ID операции
+          example: 10
+        deviceId:
+          type: integer
+          description: ID устройства
+          example: 198772
+        status:
+          type: string
+          description: Статус устройства
+          example: ON
+          enum:
+            - ON
+            - OFF
+    DeviceStatusEvent:
+      type: object
+      properties:
+        operationId:
+          type: integer
+          description: ID операции
+          example: 10
+        deviceId:
+          type: integer
+          description: ID устройства
+          example: 198772
+        status:
+          type: string
+          description: Статус устройства
+          example: ON
+          enum:
+            - ON
+            - OFF

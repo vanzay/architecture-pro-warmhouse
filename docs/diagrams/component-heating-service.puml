@@ -1,0 +1,30 @@
+@startuml
+title Heating Service Component Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Container_Boundary(HeatingService, "Heating Service") {
+  Container(Service, "Service", "Go")
+  Container(Database, "Heating DB", "PostgreSQL", "Хранит историю включения/отключения отопления")
+}
+
+Container(Service, "Service", "Go") {
+  Component(Controller, "Controller", "Обрабатывает запросы управления отоплением")
+  Component(CommandHandler, "Command Handler", "Business logic")
+  Component(Repository, "Repository", "Data access logic")
+  Component(EventSender, "Event Sender", "Отправляет команды включения/отключения отопления")
+  Component(EventListener, "Event Listener", "Слушает результат выполнения команды")
+}
+
+System_Ext(MessageBroker, "Message Broker", "Асинхронное взаимодействие между сервисами")
+
+Rel(Controller, CommandHandler, "Вызывает бизнес логику")
+Rel(CommandHandler, Repository, "Читает/пишет данные")
+Rel(Repository, Database, "Читает/пишет данные (SQL)")
+Rel(EventSender, MessageBroker, "Отправляет события")
+Rel(EventListener, MessageBroker, "Слушает события")
+Rel(EventListener, Repository, "Пишет данные")
+Rel(CommandHandler, EventSender, "Отправляет события")
+@enduml

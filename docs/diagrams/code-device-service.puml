@@ -1,0 +1,134 @@
+@startuml
+title Device Service Code Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+class DeviceController {
+  +void addDevice(AddDeviceRequest request)
+  +void updateDevice(UpdateDeviceRequest request)
+  +void updateDeviceValue(UpdateDeviceValueRequest request)
+  +void deleteDevice(int id)
+  +List<Device> getDevices()
+  +Device getDevice(int id)
+}
+
+class AddDeviceRequest {
+  *String serialNumber
+  *String name
+  *DeviceType type
+  +String location
+  +String unit
+  +DeviceStatus status
+  *int moduleId
+  *int houseId
+}
+
+class UpdateDeviceRequest {
+  +String name
+  +DeviceType type
+  +String location
+  +String unit
+  +DeviceStatus status
+}
+
+class UpdateDeviceValueRequest {
+  *double value
+  *DeviceStatus status
+}
+
+class EventListener {
+  +void listen(Event event)
+}
+
+class EventSender {
+  +void send(Event event)
+}
+
+class DeviceService {
+  +void addDevice(AddDeviceRequest request)
+  +void updateDevice(UpdateRequest request)
+  +void updateDeviceValue(UpdateDeviceValueRequest request)
+  +void deleteDevice(int id)
+  +List<Device> getDevices()
+  +Device getDevice(int id)
+}
+
+class DeviceRepository {
+  Device save(Device device)
+  Device findById(int id)
+  void delete(int id)
+}
+
+class DeviceStateManager {
+  +DeviceStatus loadStatus()
+  +void changeStatus(DeviceStatus status)
+}
+
+class Device {
+  +String name
+  +DeviceType type
+  +String location
+  +String unit
+  +DeviceStatus status
+  +Date lastUpdated
+  +Date createdAt
+}
+
+enum DeviceType {
+  HEATING
+  LIGHTNING
+  GATE
+  CCTV
+}
+
+enum DeviceStatus {
+  ON
+  OFF
+  ERROR
+}
+
+interface Event {
+}
+
+class ChangeDeviceStatusCommand {
+  +int operationId
+  +int deviceId
+  +DeviceStatus status
+}
+
+class GetDeviceStatusCommand {
+  +int operationId
+  +int deviceId
+}
+
+class DeviceStatusEvent {
+  +int operationId
+  +int deviceId
+  +DeviceStatus status
+  +double value
+}
+
+Device -- DeviceType
+Device -- DeviceStatus
+
+Event -- ChangeDeviceStatusCommand
+Event -- GetDeviceStatusCommand
+Event -- DeviceStatusEvent
+
+DeviceController --> AddDeviceRequest : получает
+DeviceController --> UpdateDeviceRequest : получает
+DeviceController --> UpdateDeviceValueRequest : получает
+DeviceController --> DeviceService : вызывает
+
+EventListener --> Event : получает
+EventListener --> DeviceService : вызывает
+
+EventSender --> Event : отправляет
+
+DeviceService --> EventSender : вызывает
+DeviceService --> DeviceRepository : вызывает
+DeviceService --> DeviceStateManager : вызывает
+
+@enduml
