@@ -14,6 +14,7 @@ import (
 	"smarthome/services"
 
 	"github.com/gin-gonic/gin"
+	"github.com/twmb/franz-go/pkg/kgo"
 )
 
 func main() {
@@ -26,6 +27,17 @@ func main() {
 	defer database.Close()
 
 	log.Println("Connected to database successfully")
+
+	// set up kafka connection
+	messageBroker, err := kgo.NewClient(
+		kgo.SeedBrokers("smarthome-kafka:9092"),
+		kgo.AllowAutoTopicCreation(),
+		kgo.WithLogger(kgo.BasicLogger(os.Stderr, kgo.LogLevelInfo, nil)),
+	)
+	if err != nil {
+		log.Fatalf("Unable to connect to message broker: %v\n", err)
+	}
+	defer messageBroker.Close()
 
 	// Initialize temperature service
 	temperatureAPIURL := getEnv("TEMPERATURE_API_URL", "http://temperature-api:8081")
@@ -46,7 +58,7 @@ func main() {
 	apiRoutes := router.Group("/api/v1")
 
 	// Register sensor routes
-	sensorHandler := handlers.NewSensorHandler(database, temperatureService)
+	sensorHandler := handlers.NewSensorHandler(database, messageBroker, temperatureService)
 	sensorHandler.RegisterRoutes(apiRoutes)
 
 	// Start server
